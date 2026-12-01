@@ -1,1 +1,245 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Navidad 24 🎄</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #fff8f0;
+  color: #593d35;
+  text-align: center;
+}
+
+header {
+  background: #174b38;
+  color: white;
+  padding: 35px 15px;
+}
+
+header h1 {
+  font-size: 36px;
+  margin: 5px;
+}
+
+header p {
+  font-size: 16px;
+}
+
+.intro {
+  padding: 25px 15px;
+}
+
+.intro h2 {
+  color: #a52f38;
+  font-size: 27px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 430px;
+  margin: 20px auto;
+  padding: 15px;
+}
+
+.day {
+  min-height: 105px;
+  border: 2px solid #d9b77c;
+  border-radius: 15px;
+  background: #fff;
+  color: #174b38;
+  font-size: 27px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px #0001;
+}
+
+.day span {
+  display: block;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.day:hover {
+  transform: scale(1.04);
+  background: #fce9d9;
+}
+
+.day.locked {
+  background: #e7e1d8;
+  opacity: .65;
+}
+
+.premium {
+  background: #174b38;
+  color: white;
+  padding: 30px 15px;
+  margin-top: 30px;
+}
+
+.premium button {
+  background: #e8c27a;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  color: #49351d;
+  cursor: pointer;
+}
+
+footer {
+  padding: 25px;
+  font-size: 13px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #fff8f0;
+  padding: 30px 20px;
+  border-radius: 20px;
+  max-width: 350px;
+  width: 100%;
+}
+
+.modal-content h2 {
+  color: #a52f38;
+}
+
+.close {
+  background: #174b38;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="font-size:40px">🎄✨</div>
+  <h1>Mi Navidad 24</h1>
+  <p>Un detallito especial para cada día de diciembre ❤️</p>
+</header>
+
+<section class="intro">
+  <h2>¡La magia de la Navidad comienza aquí!</h2>
+  <p>Descubrí una sorpresa diferente cada día.</p>
+  <p>🎁 24 días · 24 detallitos · Mucho amor</p>
+</section>
+
+<div class="calendar" id="calendar"></div>
+
+<section class="premium">
+  <h2>✨ Mi Navidad Premium</h2>
+  <p>Viví una experiencia navideña todavía más especial.</p>
+  <h2>$2.780 ARS</h2>
+  <p>Suscripción por 2 meses.</p>
+  <button onclick="alert('Próximamente podrás activar tu suscripción Premium.')">
+    Descubrir Premium 🎁
+  </button>
+</section>
+
+<footer>
+  Hecho con ❤️ para compartir la magia de la Navidad.
+  <br>© Mi Navidad 24
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div style="font-size:45px">🎁</div>
+    <h2 id="giftTitle">Tu detallito</h2>
+    <p id="giftText"></p>
+    <button class="close" onclick="closeGift()">Cerrar ❤️</button>
+  </div>
+</div>
+
+<script>
+const calendar = document.getElementById("calendar");
+
+const gifts = [
+ "¡Que nunca te falten motivos para sonreír! ❤️",
+ "Hoy te mando un abrazo enorme. 🤗",
+ "Sos una persona muy especial. ✨",
+ "Que todos tus sueños se hagan realidad. 🌟",
+ "Nunca dejes de creer en la magia. 🎄",
+ "Te merecés todo lo bonito de la vida. ❤️",
+ "Hoy es un buen día para ser feliz. ☀️",
+ "Que la alegría te acompañe siempre. 🎁",
+ "Un pequeño detalle para alegrarte el día. 💌",
+ "La Navidad es más linda compartida. 🎅",
+ "Nunca olvides lo mucho que valés. ❤️",
+ "Que hoy recibas una linda sorpresa. 🎀",
+ "Sonreí, algo bonito puede pasar. ✨",
+ "Te deseo momentos inolvidables. 🎄",
+ "Que nunca falte amor en tu hogar. 🏡",
+ "Un abrazo navideño para vos. 🤗",
+ "Seguí soñando en grande. 🌟",
+ "La felicidad está en los pequeños detalles. 🎁",
+ "Que tu corazón esté lleno de alegría. ❤️",
+ "Se acerca una noche mágica. 🎅",
+ "Que todos tus deseos encuentren su camino. ✨",
+ "Compartí amor y recibí felicidad. 💌",
+ "¡Mañana es Nochebuena! 🎄",
+ "¡Feliz Navidad! Que se cumplan tus sueños. ❤️"
+];
+
+let today = new Date().getDate();
+let month = new Date().getMonth();
+
+let unlocked = month === 11 ? Math.min(today, 24) : 1;
+
+for (let i = 1; i <= 24; i++) {
+  let button = document.createElement("button");
+  button.className = "day";
+  button.innerHTML = `🎁<span>Día ${i}</span>`;
+
+  if (i > unlocked) {
+    button.classList.add("locked");
+    button.innerHTML = `🔒<span>Día ${i}</span>`;
+  }
+
+  button.onclick = () => {
+    if (i > unlocked) {
+      alert("¡Todavía no! Volvé cuando llegue ese día. 🎄");
+      return;
+    }
+
+    document.getElementById("giftTitle").innerText =
+      "¡Tu detallito del día " + i + "!";
+
+    document.getElementById("giftText").innerText = gifts[i - 1];
+
+    document.getElementById("modal").style.display = "flex";
+  };
+
+  calendar.appendChild(button);
+}
+
+function closeGift() {
+  document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+  </html>
+
